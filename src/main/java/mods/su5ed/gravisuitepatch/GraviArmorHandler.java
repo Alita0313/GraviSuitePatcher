@@ -3,7 +3,9 @@ package mods.su5ed.gravisuitepatch;
 import com.chocohead.gravisuite.items.ItemGraviChestplate;
 import ic2.api.item.ElectricItem;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.network.play.server.SPacketEntityStatus;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -53,6 +55,11 @@ public class GraviArmorHandler {
             // 扣电仅服务端执行；事件两端都取消（伤害结算为服务端权威）
             if (!player.world.isRemote) {
                 ElectricItem.manager.discharge(chest, cost, Integer.MAX_VALUE, true, false, false);
+                // 完整受击反馈（零伤害）：受击状态包触发客户端抖动/红闪/音效，
+                // 与原版伤害表现的协议一致（byte 2 = hurt 动画）
+                if (player instanceof EntityPlayerMP) {
+                    ((EntityPlayerMP) player).connection.sendPacket(new SPacketEntityStatus(player, (byte) 2));
+                }
             }
             event.setCanceled(true);
         }
