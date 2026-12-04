@@ -6,8 +6,6 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import ic2.api.item.ElectricItem;
 import ic2.api.item.IHazmatLike;
-import ic2.core.item.armor.ItemArmorQuantumSuit;
-import ic2.core.ref.ItemName;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -50,11 +48,6 @@ public abstract class MixinItemGraviChestplate implements IHazmatLike {
     private static final double FLIGHT_EU_PER_TICK = 278.0D;
 
     @Unique
-    private final ItemArmorQuantumSuit gravifix$delegate =
-            (ItemArmorQuantumSuit) ItemName.quantum_chestplate.getItemStack().getItem();
-
-    /** 原版胸甲槽位的护甲属性修饰符 UUID（ItemArmor.ARMOR_MODIFIERS 常量，不可改动以兼容附魔/饰品叠加） */
-    @Unique
     private static final UUID gravifix$CHEST_ARMOR_UUID = UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E");
 
     /**
@@ -64,7 +57,7 @@ public abstract class MixinItemGraviChestplate implements IHazmatLike {
      *
      * 注意：方法名必须用运行时 SRG 名 func_111205_h（Item.getItemAttributeModifiers）
      * 声明——明文名方法合并进目标类后不构成对父类混淆方法的覆写，等于死代码。
-     * 物理减伤本身已由 getProperties 委托量子胸甲（100% 吸收率）与绝对免伤事件覆盖，
+     * 物理减伤由 getProperties 按 1.7.10 数值（44% 吸收）经原版管线结算，
      * 此处补齐的是面板显示与直接读取 ARMOR 属性的模组计算（如穿甲公式）。
      */
     public Multimap<String, AttributeModifier> func_111205_h(EntityEquipmentSlot equipmentSlot) {
@@ -120,9 +113,25 @@ public abstract class MixinItemGraviChestplate implements IHazmatLike {
         return ElectricItem.manager.getCharge(stack) > 0.0D;
     }
 
+    /**
+     * 四、护甲吸收还原 1.7.10 原版数值（替换量子委托）：
+     * 吸收比 = 基础 0.4 × 伤害吸收比 1.1 = 0.44（单件吸收 44%，
+     * 剩余 56% 真实掉血——受击反馈/节奏/击退天然走原版管线），
+     * 吸收上限 = 25 × 电量 / 2000，每吸收 1 点伤害放电 2000 EU。
+     */
     public ISpecialArmor.ArmorProperties getProperties(EntityLivingBase player, ItemStack armor,
                                                         DamageSource source, double damage, int slot) {
-        return this.gravifix$delegate.getProperties(player, armor, source, damage, slot);
+        double absorptionRatio = 0.4D * 1.1D;
+        int energyPerDamage = getEnergyPerDamage();
+        int damageLimit = energyPerDamage > 0
+                ? (int) (25.0D * ElectricItem.manager.getCharge(armor) / energyPerDamage)
+                : 0;
+        return new ISpecialArmor.ArmorProperties(0, absorptionRatio, damageLimit);
+    }
+
+    /** 1.7.10 原值 2000（1.12.2 移植版误设为 20000） */
+    public int getEnergyPerDamage() {
+        return 2000;
     }
 
     public boolean handleUnblockableDamage(EntityLivingBase entity, ItemStack armor,

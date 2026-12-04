@@ -30,9 +30,8 @@ of GraviFlyFix 1.2 by ancap (flight fix + armor upgrade for the GraviChestplate)
 - **现象**：登录、跨维度等玩家能力重置节点后，重力胸甲赋予的飞行权限丢失；更换胸甲后权限未及时收回
 - **修复**：在登录 / 跨维度 / 胸甲槽位变更三个事件点同步 `allowFlying`
 
-### 5. 重力胸甲防护强化（合并自 GraviFlyFix 1.2，作者 ancap）
+### 5. 重力胸甲防护（合并自 GraviFlyFix 1.2，作者 ancap；数值按 1.7.10 还原）
 - **辐射防护**：胸甲有电时提供 IC2 防化服式防护（`IHazmatLike`）
-- **减伤强化**：护甲属性委托量子胸甲实现（原版重力胸甲减伤贫弱，现在达到量子护甲水准）
 
 ### 6. 重力胸甲飞行手感还原 1.7.10（本补丁新增）
 - **现象**：1.7.10 开引擎后是纯粹的创造模式无惯性飞行；1.12.2 移植版变成 IC2 喷气背包
@@ -42,18 +41,14 @@ of GraviFlyFix 1.2 by ancap (flight fix + armor upgrade for the GraviChestplate)
   （双击空格起飞、纯创造手感），实际飞行耗电 278 EU/t（满电约 3 小时）；
   引擎关闭或电量不足立即收回飞行。创造/旁观模式玩家不受干涉
 
-### 7. 重力胸甲有电绝对免伤 + 单件防辐射（还原 1.7.10）
-- **现象**：1.7.10 有电即可吸收几乎所有伤害（当时的护甲管线对魔法等伤害同样结算）；
-  1.12.2 中穿透护甲类伤害（魔法、高穿模组伤害等）完全绕过护甲导致掉血；
-  且单穿胸甲不再防辐射，高频伤害下能量扣减偶发延迟
-- **修复**：
-  - **绝对免伤**：在伤害结算最前端（`LivingAttackEvent`）按 1.7.10 原版耗电标准
-    （每点伤害 2000 EU）以电量 1:1 抵消伤害——电量足够则整次攻击彻底取消
-    （零掉血/零红屏/零击退，天然覆盖穿透伤害与高频伤害），电量不足回落原版
-    护甲管线（量子级护甲属性继续兜底）。虚空伤害保留致死（与 1.7.10 一致，
-    防止坠入虚空后永困）
-  - **单件防辐射**：重定向 IC2 放射性物品的防化判定（原要求全套四件防化服），
-    单穿有电重力胸甲即免疫辐射
+### 7. 重力胸甲护甲吸收还原 1.7.10（v2.1.0 改版）
+- **现象**：1.12.2 移植版每点伤害耗电误设为 20000 EU（1.7.10 为 2000），且对穿透
+  护甲类伤害（魔法等）无任何防护
+- **修复**：`getProperties` 按 1.7.10 原版数值实现——单件吸收 44% 伤害
+  （基础 0.4 × 吸收比 1.1），剩余 56% 真实掉血（受击抖动/红闪/音效/击退/
+  节奏全部走原版管线，天然还原），每吸收 1 点伤害放电 2000 EU（原值），
+  吸收上限 = 25 × 电量 / 2000；穿透护甲类伤害经 handleUnblockableDamage
+  同样参与吸收结算
 
 ### 8. 金刚杵精准采集修复（本补丁新增）
 - **现象一（吞内容物）**：精准模式采集潜影盒等依赖方块实体（TileEntity）数据的方块时
@@ -88,6 +83,14 @@ of GraviFlyFix 1.2 by ancap (flight fix + armor upgrade for the GraviChestplate)
 - **顺带修复**：3×3 破坏的 harvestBlock 同样存在"方块移除后才取 TileEntity"
   的时序 bug（与金刚杵同款），已在移除前逐块捕获，潜影盒等内容物方块
   不再被吞
+
+### 13. 高级钻头附魔解锁（本补丁新增）
+- **现象**：高级钻头无法附魔——附魔台不出选项，铁砧也拒收附魔书
+- **原因**：IC2 电动工具基类两道锁：getItemEnchantability 硬编码 0、
+  isBookEnchantable 硬编码 false
+- **修复**：覆写解锁，附魔能力设为铁级（14）。时运/精准采集完整生效；
+  效率增益有限（钻头自身速度已超过效率 V 等效值）；耐久附魔无意义
+  （电动工具耐久条是电量显示）
 
 ### 11. 重力工具第三方机械兼容修复（本补丁新增）
 - **现象一**：扳手/螺丝刀模式对通用机械、热力膨胀、末域接口等遵循 Forge 通用
@@ -127,26 +130,12 @@ of GraviFlyFix 1.2 by ancap (flight fix + armor upgrade for the GraviChestplate)
    flight (`allowFlying`) while the engine is on and charge >= 10000 EU,
    draining 278 EU/t while flying, and revokes flight instantly when the engine
    is switched off or the battery runs low
-7. **GraviChestplate absolute damage immunity + standalone radiation immunity**
-   (1.7.10 style) — while charged, ALL damage (including armor-bypassing magic
-   and modded damage) is fully cancelled at the front of the damage pipeline,
-   draining 2000 EU per damage point (the 1.7.10 value); when charge runs low it
-   falls back to the vanilla armor pipeline. Wearing a single charged
-   chestplate also grants full radiation immunity (redirecting IC2's
-   full-hazmat-suit check). Void damage stays lethal, matching 1.7.10
-8. **Vajra silk-touch fixes** — the TileEntity is now captured *before* the
-   block is removed (the ported code fetched it after removal, always getting
-   null, which turned silk-harvested shulker boxes etc. into empty shells),
-   and unbreakable blocks (hardness < 0, e.g. end portal frames and modded
-   blast-proof blocks) are no longer destroyed in accurate mode. Existing
-   correct behavior (Forge BreakEvent / claim protection, standard drop
-   pipeline, 3333 EU per use) is unchanged
-9. **GraviChestplate armor stats** — the IC2 electric armor base registers no
-   armor attributes, leaving the panel display empty. The chestplate now shows
-   the exact 1.7.10 panel value (9 armor, no toughness — the concept did not
-   exist in 1.7.10), using the vanilla chest-slot modifier UUID. Actual
-   physical mitigation is already covered by the quantum delegation (100%
-   absorb ratio) and the absolute immunity event
+7. **GraviChestplate armor absorption restored to exact 1.7.10 values** —
+   the chestplate absorbs 44% of damage per hit (0.4 base × 1.1 ratio),
+   the remaining 56% deals real damage (natural vanilla hurt feedback,
+   rhythm and knockback), draining 2000 EU per absorbed damage point
+   (the port had wrongly set 20000), capped at 25 × charge / 2000.
+   Armor-bypassing damage also participates via handleUnblockableDamage
 10. **Advanced Drill 3×3 ghost blocks** — digging soft blocks (sand/gravel/
     dirt) in Big Holes mode could desync client prediction from the server's
     broken-block set, leaving invisible collision boxes. The server now
@@ -156,6 +145,12 @@ of GraviFlyFix 1.2 by ancap (flight fix + armor upgrade for the GraviChestplate)
     harvestBlock also had the same fetch-TileEntity-after-removal bug as the
     Vajra — now captured per-block before removal, so shulker-box-style
     contents are no longer swallowed in 3×3 mode
+13. **Advanced Drill enchanting unlocked** — IC2's electric tool base hardcodes
+    enchantability to 0 (no table options) and isBookEnchantable to false
+    (anvil rejects books). Both are now overridden with iron-grade
+    enchantability (14). Fortune and Silk Touch work fully; Efficiency has
+    limited effect (the drill's base speed already exceeds it); Unbreaking is
+    pointless (the durability bar displays charge)
 11. **GraviTool third-party machine support** — the wrench/screwdriver modes
     only recognized IC2's own IWrenchable interface, and returned FAIL on
     everything else, which short-circuited the Forge interaction chain and
@@ -175,7 +170,7 @@ of GraviFlyFix 1.2 by ancap (flight fix + armor upgrade for the GraviChestplate)
 ## 安装 / Installation
 
 - 需先安装 **MixinBooter**（12.x）
-- 将 `GraviSuitePatcher-2.0.1.jar` 放入 `mods`
+- 将 `GraviSuitePatcher-2.1.0.jar` 放入 `mods`
 - **如果 mods 目录里有独立的 `graviflyfix` jar，必须移除** —— 其功能已并入本模组，
   同时保留会因重复注入而崩溃
 
@@ -189,4 +184,4 @@ gradlew.bat build            # 首次构建需联网下载 Forge 依赖
 gradlew.bat build --offline  # 依赖缓存后推荐
 ```
 
-产物：`build/libs/GraviSuitePatcher-2.0.1.jar`
+产物：`build/libs/GraviSuitePatcher-2.1.0.jar`

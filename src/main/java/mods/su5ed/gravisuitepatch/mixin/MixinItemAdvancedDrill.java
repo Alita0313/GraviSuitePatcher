@@ -78,6 +78,20 @@ public abstract class MixinItemAdvancedDrill {
         return ElectricItem.manager.use(stack, mode.energyCost, null);
     }
 
+    /**
+     * 解锁附魔（IC2 基类两道锁）：getItemEnchantability 硬编码 0（附魔台无选项）、
+     * isBookEnchantable 硬编码 false（铁砧拒收附魔书）。覆写为铁级附魔能力 14。
+     * 注意 getItemEnchantability 是原版方法，运行时为 SRG 名 func_77619_b
+     * （明文名合并不构成覆写）；isBookEnchantable 为 Forge 新增方法，保留明文名。
+     */
+    public int func_77619_b() {
+        return 14;
+    }
+
+    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+        return true;
+    }
+
     @Inject(method = "getBrokenBlocks(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/util/math/RayTraceResult;)Ljava/util/Collection;",
             at = @At("HEAD"), cancellable = true)
     private static void gravifix$onGetBrokenBlocks(EntityPlayer player, RayTraceResult raytrace,
