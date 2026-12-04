@@ -175,7 +175,7 @@ of GraviFlyFix 1.2 by ancap (flight fix + armor upgrade for the GraviChestplate)
 ## 安装 / Installation
 
 - 需先安装 **MixinBooter**（12.x）
-- 将 `GraviSuitePatcher-2.0.0.jar` 放入 `mods`
+- 将 `GraviSuitePatcher-2.0.1.jar` 放入 `mods`
 - **如果 mods 目录里有独立的 `graviflyfix` jar，必须移除** —— 其功能已并入本模组，
   同时保留会因重复注入而崩溃
 
@@ -189,4 +189,4 @@ gradlew.bat build            # 首次构建需联网下载 Forge 依赖
 gradlew.bat build --offline  # 依赖缓存后推荐
 ```
 
-产物：`build/libs/GraviSuitePatcher-2.0.0.jar`
+产物：`build/libs/GraviSuitePatcher-2.0.1.jar`

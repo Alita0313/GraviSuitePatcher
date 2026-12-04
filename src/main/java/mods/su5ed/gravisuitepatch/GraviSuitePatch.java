@@ -28,7 +28,7 @@ public class GraviSuitePatch implements ILateMixinLoader {
 
     public static final String MODID = "gravisuitepatcher";
     public static final String NAME = "Gravitation Suite Patcher: Reforged";
-    public static final String VERSION = "2.0.0";
+    public static final String VERSION = "2.0.1";
 
     @Override
     public List<String> getMixinConfigs() {
