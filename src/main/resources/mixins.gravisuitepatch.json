@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "mods.su5ed.gravisuitepatch.mixin",
+  "plugin": "mods.su5ed.gravisuitepatch.mixin.GraviSuiteMixinPlugin",
+  "compatibilityLevel": "JAVA_8",
+  "target": "@env(DEFAULT)",
+  "mixins": [
+    "MixinItemAdvancedDrill",
+    "MixinItemGeneralLappack",
+    "MixinItemGraviChestplate",
+    "MixinItemGraviTool",
+    "MixinItemHandlers",
+    "MixinItemVajra",
+    "MixinRecipes"
+  ]
+}
