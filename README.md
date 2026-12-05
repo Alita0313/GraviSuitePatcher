@@ -119,6 +119,18 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
   ItemTooltip 状态行），无需 mixin；开关缺省为**关**（与 1.7.10 原版一致）；
   穿戴时给手上工具供电是 IC2 原生机制，移植版已保留，不受影响
 
+### 13. 高级钻头 / 高级链锯 / 金刚杵 / 重力工具 手持模型修复（v2.2.1 新增）
+- **现象**：第三人称视角下工具像普通物品一样扁平地捏在手里（平面物品效果），
+  而 IC2 钻头是倾斜的手持工具效果
+- **原因**：移植版这些工具的模型 JSON 父级为 `ic2:item/default`
+  （→ `minecraft:item/generated` 平面模板）；IC2 自家工具用的是
+  `ic2:item/tool/default`（→ `minecraft:item/handheld` 手持模板）
+- **修复**：模型烘焙完成后（ModelBakeEvent）以 BakedModelWrapper 包装各工具
+  的烘焙模型——保留原贴图与几何，仅把各视角（第一/三人称、GUI、地面、
+  固定框架）的变换矩阵替换为原版铁剑（纯 `minecraft:item/handheld`，
+  与 IC2 工具模板同源同参数）的矩阵。覆盖：高级钻头、高级链锯、金刚杵、
+  重力工具四模式（扳手/螺丝刀/锄头/取树液器）。纯客户端逻辑，服务端不加载该类
+
 ---
 
 ## English Summary
@@ -194,13 +206,24 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
     Toggle with the IC2 mode-switch key + right-click while holding the pack;
     tooltip shows the state. The switch defaults to OFF, matching 1.7.10.
     Tool power while wearing the pack is IC2-native and untouched
+13. **Held-model fix for the tools (v2.2.1)** — the
+    port's tool model JSONs parent to `ic2:item/default` (→ vanilla flat
+    `item/generated`), so the tools sit flat in the hand in third person
+    instead of the tilted handheld look of IC2's own tools. After baking
+    (ModelBakeEvent) the tools' baked models are wrapped: original
+    textures and geometry are kept, but every perspective's transform matrix
+    is replaced with the vanilla iron sword's (pure `minecraft:item/handheld`,
+    same parameters IC2's tool template uses). Covers the Advanced Drill,
+    Advanced Chainsaw, Vajra and all four GraviTool modes (wrench /
+    screwdriver / hoe / treetap). Client-only class, never loaded
+    on the server
 
 ---
 
 ## 安装 / Installation
 
 - 需先安装 **MixinBooter**（12.x）
-- 将 `GraviSuitePatcher-2.2.0.jar` 放入 `mods`
+- 将 `GraviSuitePatcher-2.2.1.jar` 放入 `mods`
 - **如果 mods 目录里有独立的 `graviflyfix` jar，必须移除** —— 其功能已并入本模组，
   同时保留会因重复注入而崩溃
 
@@ -215,4 +238,4 @@ gradlew.bat build            # 首次构建需联网下载 Forge 依赖
 gradlew.bat build --offline  # 依赖缓存后推荐
 ```
 
-产物：`build/libs/GraviSuitePatcher-2.2.0.jar`
+产物：`build/libs/GraviSuitePatcher-2.2.1.jar`

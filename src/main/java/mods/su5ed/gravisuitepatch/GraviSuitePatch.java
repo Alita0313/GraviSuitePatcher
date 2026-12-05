@@ -28,7 +28,7 @@ public class GraviSuitePatch implements ILateMixinLoader {
 
     public static final String MODID = "gravisuitepatcher";
     public static final String NAME = "Gravitation Suite Patcher: Reforged";
-    public static final String VERSION = "2.2.0";
+    public static final String VERSION = "2.2.1";
 
     @Override
     public List<String> getMixinConfigs() {
@@ -39,5 +39,8 @@ public class GraviSuitePatch implements ILateMixinLoader {
     public void preInit(FMLPreInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(new GraviFlightHandler());
         MinecraftForge.EVENT_BUS.register(new LappackPowerSupplyHandler());
+        if (event.getSide().isClient()) {
+            HeldModelFixHandler.register(); // 客户端限定：持有模型视角修复
+        }
     }
 }
