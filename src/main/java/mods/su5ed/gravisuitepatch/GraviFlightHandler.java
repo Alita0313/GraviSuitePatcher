@@ -56,6 +56,8 @@ public class GraviFlightHandler {
             player.capabilities.allowFlying = value;
             if (!value) {
                 player.capabilities.isFlying = false;
+            } else if (!player.onGround) {
+                player.capabilities.isFlying = true; // 1.7.10：空中恢复飞行权限直接进入飞行，避免闪坠
             }
             player.sendPlayerAbilities();
         }

@@ -25,12 +25,12 @@ run
 forge*changelog.txt
 
 # 第三方模组 jar 与反编译产物（版权原因不入库；编译依赖清单见 README「从源码构建」）
+# 注意：libs/ 下的编译依赖 jar 需要入库，勿在此忽略
 /*.jar
 *.jar.src/
 *.jar.src.zip
 gs-src/
 gs-desrg/
-libs/*.jar
 
 # 本地发布产物目录
 mcmodsrepo/

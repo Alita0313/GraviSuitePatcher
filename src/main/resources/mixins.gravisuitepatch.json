@@ -6,8 +6,9 @@
   "compatibilityLevel": "JAVA_8",
   "target": "@env(DEFAULT)",
   "mixins": [
+    "MixinItemAdvancedChainsaw",
     "MixinItemAdvancedDrill",
-    "MixinItemGeneralLappack",
+    "MixinItemAdvancedNanoChestplate",
     "MixinItemGraviChestplate",
     "MixinItemGraviTool",
     "MixinItemHandlers",
