@@ -72,17 +72,28 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
   （门槛 canUse 3333 EU、破坏成功才扣电）；3333 EU/次与音效/方块同步包
   均由标准管线天然提供
 
-### 9. 高级钻头 3×3 模式幽灵方块修复（本补丁新增）
-- **现象**：大洞模式挖沙子/沙砾/泥土等软方块时，客户端显示方块已破坏但服务端
-  状态未对齐，产生隐形碰撞箱卡住玩家，需重进或右键空气才恢复
-- **原因**：钻头的 3×3 破坏只对成功破坏的方块逐个发包，客户端预测与服务端
-  破坏集合在多种时序下（含 BreakEvent 被取消时中断循环漏发后续包）产生偏差
-- **修复**：大洞模式破坏结束后，服务端向挖掘者权威重发目标周围 3×3×3 的
-  方块状态包（SPacketBlockChange，原版单块挖掘的同款同步机制）——任何预测
-  偏差当 tick 即被纠正
-- **顺带修复**：3×3 破坏的 harvestBlock 同样存在"方块移除后才取 TileEntity"
-  的时序 bug（与金刚杵同款），已在移除前逐块捕获，潜影盒等内容物方块
-  不再被吞
+### 9. 高级钻头 3×3 模式幽灵方块 + 权限修复（本补丁新增，v2.2.2 改版）
+- **现象一（幽灵方块）**：大洞模式挖沙子/沙砾/泥土等软方块时，客户端显示方块
+  已破坏但服务端状态未对齐，产生隐形碰撞箱卡住玩家，需重进或右键空气才恢复
+- **现象二（权限问题）**：领地边缘挖掘时，周围方块跨入领地被插件
+  （Residence/WorldGuard 等）拦截——整轮挖掘中途报废（只挖了一部分）、
+  被拦截方块客户端显示消失（无回退包）、且中心方块被外层管线二次处理
+  （同一方块双重 BreakEvent，按违规次数惩罚的插件会误判双倍违规）
+- **原因**：移植版服务端 3×3 循环在任一方块的 Forge BreakEvent 被取消时
+  直接 `return false`——中断剩余方块、被拦截方块不发回退包，且外层
+  tryHarvestBlock 视"未处理"而对中心方块再走一遍原版管线
+- **修复（v2.2.2 服务端循环接管）**：
+  - 被拦截方块立即发 SPacketBlockChange 回退包消除幽灵，跳过该块并**继续**
+    处理其余方块（领地边缘只挖领地外的，不再整轮报废）
+  - 每块破坏成功即权威发包；循环收尾再对 3×3×3 权威重发一轮方块状态，
+    兜底纠正一切客户端预测偏差（沙砾等软方块幽灵碰撞箱）
+  - 恒返回 true：外层管线立即中止，杜绝中心方块二次处理与双重破坏事件
+  - **匠魂硬度规则**：附加方块的玩家相对挖掘强度（按工具效率折算，非裸硬度）
+    低于中心方块 1/3 时跳过——秒破石头不会连带拆掉挨着的黑曜石/高硬度机器
+  - TileEntity 在移除前捕获（潜影盒等内容物不再被吞）；电量不足逐块中断
+    并提示（移植版语义保留）；FakePlayer 等非标准玩家的崩溃路径一并拦截
+- 注：本移植版 3×3 无客户端预测代码（服务端 !isRemote 门），额外方块的
+  客户端移除完全由服务端发包驱动，幽灵方块全部源于上述服务端路径
 
 ### 10. 电动装备附魔解锁（本补丁新增，v2.2.0 扩展）
 - **现象**：高级钻头、高级链锯、高级纳米胸甲、重力胸甲无法附魔——附魔台不出选项，
@@ -119,7 +130,7 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
   ItemTooltip 状态行），无需 mixin；开关缺省为**关**（与 1.7.10 原版一致）；
   穿戴时给手上工具供电是 IC2 原生机制，移植版已保留，不受影响
 
-### 13. 高级钻头 / 高级链锯 / 金刚杵 / 重力工具 手持模型修复（v2.2.1 新增）
+### 13. 高级钻头 / 高级链锯 / 金刚杵 / 重力工具 手持模型修复（v2.2.2 新增）
 - **现象**：第三人称视角下工具像普通物品一样扁平地捏在手里（平面物品效果），
   而 IC2 钻头是倾斜的手持工具效果
 - **原因**：移植版这些工具的模型 JSON 父级为 `ic2:item/default`
@@ -171,15 +182,28 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
     flag; unbreakable blocks (hardness < 0) are still rejected up front, and
     the energy semantics (canUse gate 3333 EU, charged only on success) are
     unchanged
-9. **Advanced Drill 3×3 ghost blocks** — digging soft blocks (sand/gravel/
-    dirt) in Big Holes mode could desync client prediction from the server's
-    broken-block set, leaving invisible collision boxes. The server now
-    authoritatively re-sends the 3×3×3 block states to the miner right after
-    the drill's break logic (the same mechanism vanilla uses for single-block
-    digs), correcting any desync within the same tick. The drill's
-    harvestBlock also had the same fetch-TileEntity-after-removal bug as the
-    Vajra — now captured per-block before removal, so shulker-box-style
-    contents are no longer swallowed in 3×3 mode
+9. **Advanced Drill 3×3 ghost blocks + claim protection (v2.2.2 rework)** —
+    the port's server-side 3×3 loop bails out with `return false` the moment
+    any block's BreakEvent gets canceled by a claim/protection plugin
+    (Residence, WorldGuard...): the remaining blocks are skipped, the denied
+    block gets no revert packet (ghost air), and the outer tryHarvestBlock
+    re-processes the center block through the vanilla pipeline — a second
+    BreakEvent for the same dig that violation-counting plugins read as double
+    violations. The loop is now taken over: denied blocks get an immediate
+    SPacketBlockChange revert and the loop CONTINUES with the rest (only the
+    in-claim blocks stay); every broken block is confirmed with an
+    authoritative packet plus a final 3×3×3 blanket re-send that corrects any
+    soft-block (sand/gravel) prediction desync within the same tick; the
+    method always returns true so the outer pipeline never double-processes.
+    The Tinkers' Construct hardness rule is applied: an extra block whose
+    player-relative dig strength (tool-effectiveness-adjusted, not raw
+    hardness) is below 1/3 of the center block's is skipped — insta-mining
+    stone no longer rips adjacent obsidian or hard machines. TileEntities
+    are captured before removal per block (shulker-box contents
+    no longer swallowed), the power-ran-out abort with message is preserved,
+    and the crash path for non-standard players (FakePlayer) is guarded. Note
+    this port has no client-side 3×3 prediction (server-gated), so all ghost
+    sources were the server paths above — now closed
 10. **Electric gear enchanting unlocked** — IC2's electric tool and electric
     armor base classes hardcode enchantability to 0 (no table options) and
     isBookEnchantable to false (anvil rejects books). The Advanced Drill and
@@ -206,7 +230,7 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
     Toggle with the IC2 mode-switch key + right-click while holding the pack;
     tooltip shows the state. The switch defaults to OFF, matching 1.7.10.
     Tool power while wearing the pack is IC2-native and untouched
-13. **Held-model fix for the tools (v2.2.1)** — the
+13. **Held-model fix for the tools (v2.2.2)** — the
     port's tool model JSONs parent to `ic2:item/default` (→ vanilla flat
     `item/generated`), so the tools sit flat in the hand in third person
     instead of the tilted handheld look of IC2's own tools. After baking
@@ -223,7 +247,7 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
 ## 安装 / Installation
 
 - 需先安装 **MixinBooter**（12.x）
-- 将 `GraviSuitePatcher-2.2.1.jar` 放入 `mods`
+- 将 `GraviSuitePatcher-2.2.2.jar` 放入 `mods`
 - **如果 mods 目录里有独立的 `graviflyfix` jar，必须移除** —— 其功能已并入本模组，
   同时保留会因重复注入而崩溃
 
@@ -238,4 +262,4 @@ gradlew.bat build            # 首次构建需联网下载 Forge 依赖
 gradlew.bat build --offline  # 依赖缓存后推荐
 ```
 
-产物：`build/libs/GraviSuitePatcher-2.2.1.jar`
+产物：`build/libs/GraviSuitePatcher-2.2.2.jar`
