@@ -23,7 +23,7 @@ import javax.vecmath.Matrix4f;
  * 的变换矩阵替换为原版铁剑（纯 minecraft:item/handheld，与 ic2:item/tool/default
  * 同源同参数）的矩阵，手持观感与 IC2 钻头一致。
  *
- * 纯客户端逻辑：类仅在 client 侧注册加载（见 GraviSuitePatch#preInit 的 side 判断）。
+ * 纯客户端逻辑：类仅在 client 侧注册加载（见 GraviSuitePatcher#preInit 的 side 判断）。
  * 不改 ModelBakery 的原因：本项目 mixin 无 refmap 生成，vanilla 客户端类注入需
  * 硬编码 SRG 名且时机脆弱（loadModel 返回 Forge IModel 而非 ModelBlock，事后改
  * parentLocation 私有字段也不会重建已解析的变换）；烘焙后事件包装是更稳的等价方案。

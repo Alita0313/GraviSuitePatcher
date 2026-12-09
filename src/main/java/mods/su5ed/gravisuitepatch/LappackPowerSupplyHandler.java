@@ -11,9 +11,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -33,8 +31,10 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
  * 与 1.7.10 完全一致：开关缺省为关。
  * 穿戴时给手上工具供电是 IC2 原生 chargeFromArmor 机制，移植版已保留，不在此处理。
  *
- * 实现说明：全部走 Forge 事件（PlayerTick / RightClickItem / ItemTooltip），
- * 无需 mixin。
+ * 实现说明：走 Forge 事件（PlayerTick / RightClickItem），无需 mixin；
+ * tooltip 状态行在客户端限定类 LappackTooltipHandler（ItemTooltipEvent
+ * 的构造器签名引用客户端专属类 ITooltipFlag，服务端注册会
+ * NoClassDefFoundError）。
  */
 public class LappackPowerSupplyHandler {
 
@@ -97,24 +97,12 @@ public class LappackPowerSupplyHandler {
         NBTTagCompound nbt = StackUtil.getOrCreateNbtData(stack);
         nbt.setInteger(MODE_KEY, enabled ? 1 : 0);
 
-        Gravisuite.messagePlayer(player, "gravisuite.message.powerSupply", TextFormatting.GOLD,
+        Gravisuite.messagePlayer(player, "gravisuitepatcher.message.powerSupply", TextFormatting.GOLD,
                 new Object[]{supplyStatus(enabled)});
     }
 
-    /** tooltip 显示能量供给状态（仅客户端触发；插在物品名之后、其余信息之前） */
-    @SubscribeEvent
-    public void onItemTooltip(ItemTooltipEvent event) {
-        ItemStack stack = event.getItemStack();
-        if (stack.isEmpty() || !(stack.getItem() instanceof ItemGeneralLappack)) {
-            return;
-        }
-        boolean enabled = isSupplyEnabled(stack);
-        event.getToolTip().add(1, new TextComponentTranslation("gravisuite.message.powerSupply",
-                supplyStatus(enabled)).getUnformattedComponentText());
-    }
-
-    /** 开关状态：NBT 缺省视为关（与 1.7.10 原版一致） */
-    private static boolean isSupplyEnabled(ItemStack stack) {
+    /** 开关状态：NBT 缺省视为关（与 1.7.10 原版一致）。客户端 tooltip 处理器复用 */
+    static boolean isSupplyEnabled(ItemStack stack) {
         NBTTagCompound nbt = stack.getTagCompound();
         if (nbt == null || !nbt.hasKey(MODE_KEY)) {
             return false;
@@ -122,8 +110,8 @@ public class LappackPowerSupplyHandler {
         return nbt.getInteger(MODE_KEY) == 1;
     }
 
-    /** "开启/关闭" 带颜色的本地化文本（复用移植版语言键） */
-    private static String supplyStatus(boolean enabled) {
+    /** "开启/关闭" 带颜色的本地化文本（复用移植版语言键）。客户端 tooltip 处理器复用 */
+    static String supplyStatus(boolean enabled) {
         return (enabled ? TextFormatting.DARK_GREEN : TextFormatting.DARK_RED)
                 + Localization.translate(enabled ? "gravisuite.message.on" : "gravisuite.message.off");
     }

@@ -3,7 +3,7 @@
 Fixes several issues in Gravitation Suite (1.12.2), and merges the functionality
 of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChestplate).
 
-**Requires: MixinBooter 12.x + Gravitation Suite 3.1.1+ + IndustrialCraft 2**
+**Requires: MixinBooter 12.6+ + Gravitation Suite 3.1.1+ + IndustrialCraft 2**
 
 ---
 
@@ -39,9 +39,10 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
 - **修复**：关闭 IC2 喷气推进路径（`JetpackLogic` 门控恒 false，无推进/惯性/音效/粒子），
   改由创造飞行管理器接管——引擎开启且电量 ≥ 10000 EU 时赋予 `allowFlying`
   （双击空格起飞、纯创造手感），实际飞行耗电 278 EU/t（满电约 3 小时）；
-  引擎关闭或电量不足立即收回飞行。创造/旁观模式玩家不受干涉；
-  引擎开启期间每 tick 清零摔落距离（1.7.10 原版行为，免疫摔落伤害），
-  空中开启引擎时直接进入飞行状态（不闪坠）
+  引擎关闭或电量不足立即收回飞行。创造/旁观模式玩家（v2.2.3）：引擎开关、
+  悬停开关与悬停拉起照常生效（含计时器递减修复），但不干预其自带飞行
+  能力、不扣电；引擎开启期间每 tick 清零摔落距离（1.7.10 原版行为，
+  免疫摔落伤害），空中开启引擎时直接进入飞行状态（不闪坠）
 - **悬停模式（v2.2.0）**：跳跃键 + IC2 模式切换键同按可切换悬停模式（NBT `hoverMode`，
   与 IC2 喷气背包操作、移植版 HUD 显示一致）。开启后引擎运转期间空中一旦下坠，
   立即自动拉起创造飞行——双击空格起飞、悬停不坠崖
@@ -129,6 +130,9 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
 - **还原**：以 Forge 事件实现（PlayerTick 充电 / RightClickItem 切换 /
   ItemTooltip 状态行），无需 mixin；开关缺省为**关**（与 1.7.10 原版一致）；
   穿戴时给手上工具供电是 IC2 原生机制，移植版已保留，不受影响
+- **v2.2.3 服务端崩溃修复**：ItemTooltipEvent 虽在 Forge 通用包，但其构造器
+  签名引用客户端专属类 ITooltipFlag——tooltip 处理器已拆分为客户端限定类
+  LappackTooltipHandler（仅客户端注册），专用服务端不再因加载该事件类崩溃
 
 ### 13. 高级钻头 / 高级链锯 / 金刚杵 / 重力工具 手持模型修复（v2.2.2 新增）
 - **现象**：第三人称视角下工具像普通物品一样扁平地捏在手里（平面物品效果），
@@ -246,8 +250,8 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
 
 ## 安装 / Installation
 
-- 需先安装 **MixinBooter**（12.x）
-- 将 `GraviSuitePatcher-2.2.2.jar` 放入 `mods`
+- 需先安装 **MixinBooter**（12.6 及以上）
+- 将 `GraviSuitePatcher-2.2.3.jar` 放入 `mods`
 - **如果 mods 目录里有独立的 `graviflyfix` jar，必须移除** —— 其功能已并入本模组，
   同时保留会因重复注入而崩溃
 
@@ -262,4 +266,4 @@ gradlew.bat build            # 首次构建需联网下载 Forge 依赖
 gradlew.bat build --offline  # 依赖缓存后推荐
 ```
 
-产物：`build/libs/GraviSuitePatcher-2.2.2.jar`
+产物：`build/libs/GraviSuitePatcher-2.2.3.jar`

@@ -35,7 +35,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *  - onArmorTick 头部接管：引擎开且电量 >= 10000（原版激活阈值）时 allowFlying = true
  *    （双击空格起飞，创造飞行手感），实际飞行中按 278 EU/t 扣电；
  *    引擎关 / 电量不足立即收回飞行；引擎开启期间每 tick 清零 fallDistance（1.7.10 原版
- *    行为，免疫摔落伤害）。
+ *    行为，免疫摔落伤害）。创造/旁观玩家：引擎开关、悬停开关与悬停拉起均照常
+ *    生效（含计时器递减修复），但其自带飞行能力不被授予/回收、不扣电。
  *
  * 二、悬停模式（1.7.10 悬浮模式还原，v2.2.0）：跳跃键 + IC2 模式切换键同按切换
  *  （NBT hoverMode，与 IC2 喷气背包 / 移植版 HUD 的开关惯例一致）。开启后引擎运转期间
@@ -67,9 +68,6 @@ public abstract class MixinItemGraviChestplate implements IHazmatLike {
         if (world == null || world.isRemote) {
             return;
         }
-        if (player.capabilities.isCreativeMode || player.isSpectator()) {
-            return; // 不干涉创造/旁观玩家自身的能力
-        }
 
         NBTTagCompound nbt = StackUtil.getOrCreateNbtData(stack);
         byte toggleTimer = nbt.getByte("toggleTimer");
@@ -87,18 +85,28 @@ public abstract class MixinItemGraviChestplate implements IHazmatLike {
             gravifix$sendHoverMessage(player, hover);
         }
 
+        // 创造/旁观玩家自带飞行能力：引擎开关与悬停开关照常参与（含上方计时器修复），
+        // 但不重复授予/回收其飞行能力、不扣电（1.7.10 原版对创造模式同样不扣电）
+        boolean selfFlight = player.capabilities.isCreativeMode || player.isSpectator();
+
         boolean fly = ItemAdvancedElectricJetpack.isJetpackOn(stack)
                 && ElectricItem.manager.getCharge(stack) >= FLIGHT_MIN_CHARGE;
 
         if (fly) {
-            if (!player.capabilities.allowFlying) {
-                player.capabilities.allowFlying = true;
-                if (!player.onGround) {
-                    player.capabilities.isFlying = true; // 1.7.10：空中开引擎直接进入飞行
+            if (!selfFlight) {
+                if (!player.capabilities.allowFlying) {
+                    player.capabilities.allowFlying = true;
+                    if (!player.onGround) {
+                        player.capabilities.isFlying = true; // 1.7.10：空中开引擎直接进入飞行
+                    }
+                    player.sendPlayerAbilities();
                 }
-                player.sendPlayerAbilities();
+                if (player.capabilities.isFlying) {
+                    ElectricItem.manager.discharge(stack, FLIGHT_EU_PER_TICK, Integer.MAX_VALUE, true, false, false);
+                }
             }
-            // 悬停模式：空中一旦下坠立即拉起创造飞行（1.7.10 悬浮模式语义）
+            // 悬停模式：空中一旦下坠立即拉起飞行（1.7.10 悬浮模式语义）——
+            // 对所有玩家生效：创造/旁观玩家 allowFlying 自带，此处仅置 isFlying 并同步
             if (ItemAdvancedElectricJetpack.isHovering(stack)
                     && !player.capabilities.isFlying
                     && !player.onGround
@@ -106,23 +114,20 @@ public abstract class MixinItemGraviChestplate implements IHazmatLike {
                 player.capabilities.isFlying = true;
                 player.sendPlayerAbilities();
             }
-            if (player.capabilities.isFlying) {
-                ElectricItem.manager.discharge(stack, FLIGHT_EU_PER_TICK, Integer.MAX_VALUE, true, false, false);
-            }
-            player.fallDistance = 0.0F; // 1.7.10：引擎开启期间免疫摔落伤害
-        } else if (player.capabilities.allowFlying) {
+            player.fallDistance = 0.0F; // 1.7.10：引擎开启期间免疫摔落伤害（对所有玩家）
+        } else if (!selfFlight && player.capabilities.allowFlying) {
             player.capabilities.allowFlying = false;
             player.capabilities.isFlying = false;
             player.sendPlayerAbilities();
         }
     }
 
-    /** 悬停模式切换提示：黄色 "(悬停模式)" + 绿/红 开启/关闭，复用移植版语言键 */
+    /** 悬停模式切换提示：黄色 "悬停模式" + 绿/红 开启/关闭（开关文本复用移植版语言键） */
     @Unique
     private static void gravifix$sendHoverMessage(EntityPlayer player, boolean hover) {
         ITextComponent status = new TextComponentTranslation(hover ? "gravisuite.message.on" : "gravisuite.message.off")
                 .setStyle(new Style().setColor(hover ? TextFormatting.DARK_GREEN : TextFormatting.DARK_RED));
-        player.sendMessage(new TextComponentTranslation("gravisuite.message.hover")
+        player.sendMessage(new TextComponentTranslation("gravisuitepatcher.message.hoverMode")
                 .setStyle(new Style().setColor(TextFormatting.YELLOW))
                 .appendSibling(new TextComponentString(" "))
                 .appendSibling(status));
