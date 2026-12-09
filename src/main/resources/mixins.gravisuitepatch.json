@@ -9,9 +9,9 @@
     "MixinItemAdvancedChainsaw",
     "MixinItemAdvancedDrill",
     "MixinItemAdvancedNanoChestplate",
+    "MixinItemArmorHazmat",
     "MixinItemGraviChestplate",
     "MixinItemGraviTool",
-    "MixinItemHandlers",
     "MixinItemVajra",
     "MixinRecipes"
   ]

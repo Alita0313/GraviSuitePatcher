@@ -30,8 +30,17 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
 - **现象**：登录、跨维度等玩家能力重置节点后，重力胸甲赋予的飞行权限丢失；更换胸甲后权限未及时收回
 - **修复**：在登录 / 跨维度 / 胸甲槽位变更三个事件点同步 `allowFlying`
 
-### 5. 重力胸甲防护（合并自 GraviFlyFix 1.2，作者 ancap；数值按 1.7.10 还原）
-- **辐射防护**：胸甲有电时提供 IC2 防化服式防护（`IHazmatLike`）
+### 5. 重力胸甲单件防辐射（合并自 GraviFlyFix 1.2，作者 ancap；v2.2.4 改版）
+- **现象**：穿着有电重力胸甲仍会遭受辐射（背包铀物品/铀棒/核爆污染区等），
+  v2.2.3 及之前实际上完全没有防护效果
+- **原因**：IC2 2.8.222 的 `hasCompleteHazmat` 逐槽迭代要求**每个**护甲槽都是
+  `IHazmatLike` 且 `addsProtection`（空槽位直接否决）——单穿胸甲在脚槽即返回
+  false；旧补丁只给胸甲实现 `addsProtection` 并重定向 `ItemHandlers$4` 一处
+  调用点，未覆盖铀棒/核爆/特斯拉等其他辐射施加路径
+- **修复（v2.2.4）**：在 `ItemArmorHazmat#hasCompleteHazmat` 返回值处拦截——
+  原判定为 false 且玩家穿着有电重力胸甲时返回 true。该方法为 IC2 全部辐射
+  施加点（背包放射性物品 / 铀棒 / 核爆辐射 / 特斯拉）的公共咽喉，一处拦截
+  全覆盖，且不再依赖匿名类序号（`ItemHandlers$4`）这类跨版本脆弱目标
 
 ### 6. 重力胸甲飞行手感还原 1.7.10（本补丁新增）
 - **现象**：1.7.10 开引擎后是纯粹的创造模式无惯性飞行；1.12.2 移植版变成 IC2 喷气背包
@@ -159,8 +168,17 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
 4. **GraviChestplate flight permission lost on login / dimension change** —
    `allowFlying` is re-synced on login, dimension change, and chest slot swap
    (merged from GraviFlyFix by ancap)
-5. **GraviChestplate protection** — radiation protection while charged
-   (merged from GraviFlyFix by ancap)
+5. **GraviChestplate standalone radiation protection (v2.2.4 rework)** —
+   IC2 2.8.222's `hasCompleteHazmat` iterates every armor slot and rejects
+   on the first empty/non-hazmat one, so a lone chestplate can never pass
+   (and the fullyProtects early-out is unreachable at the chest slot with
+   empty feet); the old patch also only redirected one call site
+   (`ItemHandlers$4`). Now `ItemArmorHazmat#hasCompleteHazmat`'s return
+   value is intercepted: false + a charged GraviChestplate worn → true.
+   That method is the common choke point of all IC2 radiation appliers
+   (radioactive items in inventory, uranium rods, nuclear explosion
+   fallout, tesla), so one hook covers everything, without depending on
+   fragile anonymous-class numbering
 6. **GraviChestplate flight feel restored to 1.7.10** — the IC2 jetpack thrust
    path is disabled entirely; the chestplate now grants vanilla creative-style
    flight (`allowFlying`) while the engine is on and charge >= 10000 EU,
@@ -251,7 +269,7 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
 ## 安装 / Installation
 
 - 需先安装 **MixinBooter**（12.6 及以上）
-- 将 `GraviSuitePatcher-2.2.3.jar` 放入 `mods`
+- 将 `GraviSuitePatcher-2.2.4.jar` 放入 `mods`
 - **如果 mods 目录里有独立的 `graviflyfix` jar，必须移除** —— 其功能已并入本模组，
   同时保留会因重复注入而崩溃
 
@@ -266,4 +284,4 @@ gradlew.bat build            # 首次构建需联网下载 Forge 依赖
 gradlew.bat build --offline  # 依赖缓存后推荐
 ```
 
-产物：`build/libs/GraviSuitePatcher-2.2.3.jar`
+产物：`build/libs/GraviSuitePatcher-2.2.4.jar`
