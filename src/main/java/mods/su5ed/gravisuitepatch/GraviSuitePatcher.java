@@ -22,13 +22,13 @@ import java.util.List;
         modid = GraviSuitePatcher.MODID,
         name = GraviSuitePatcher.NAME,
         version = GraviSuitePatcher.VERSION,
-        dependencies = "required-after:mixinbooter@[12.6,);required-after:gravisuite@[3.1.1,];after:ic2"
+        dependencies = "required-after:mixinbooter;required-after:gravisuite@[3.1.1,];after:ic2"
 )
 public class GraviSuitePatcher implements ILateMixinLoader {
 
     public static final String MODID = "gravisuitepatcher";
     public static final String NAME = "Gravitation Suite Patcher: Reforged";
-    public static final String VERSION = "2.2.4";
+    public static final String VERSION = "2.2.5";
 
     @Override
     public List<String> getMixinConfigs() {

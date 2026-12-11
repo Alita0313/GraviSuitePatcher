@@ -12,7 +12,7 @@ apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
 
-version = '2.2.4'
+version = '2.2.5'
 group = 'mods.su5ed'
 archivesBaseName = 'GraviSuitePatcher'
 
@@ -43,7 +43,7 @@ dependencies {
 
     // MixinBooter: mixin 加载器（运行期由 mods 目录提供）
     // Gravitation Suite: 修复目标；IC2: ItemDrill 基类 / ElectricItem API
-    compileOnly files('libs/!mixinbooter-12.6.jar',
+    compileOnly files('libs/!mixinbooter-11.8.jar',
             'libs/Gravitation Suite-3.1.1.jar',
             'libs/industrialcraft-2-2.8.222-ex112.jar')
 }

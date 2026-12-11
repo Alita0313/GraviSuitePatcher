@@ -3,7 +3,7 @@
 Fixes several issues in Gravitation Suite (1.12.2), and merges the functionality
 of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChestplate).
 
-**Requires: MixinBooter 12.6+ + Gravitation Suite 3.1.1+ + IndustrialCraft 2**
+**Requires: MixinBooter (no hard version requirement; built against 11.8) + Gravitation Suite 3.1.1+ + IndustrialCraft 2**
 
 ---
 
@@ -268,15 +268,15 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
 
 ## 安装 / Installation
 
-- 需先安装 **MixinBooter**（12.6 及以上）
-- 将 `GraviSuitePatcher-2.2.4.jar` 放入 `mods`
+- 需先安装 **MixinBooter**（建议 11.8 及以上；模组本身未强制版本）
+- 将 `GraviSuitePatcher-2.2.5.jar` 放入 `mods`
 - **如果 mods 目录里有独立的 `graviflyfix` jar，必须移除** —— 其功能已并入本模组，
   同时保留会因重复注入而崩溃
 
 ## 从源码构建 / Building from Source
 
 环境：JDK 8（自带 Gradle 5.6.4 wrapper，发行包走腾讯镜像）。编译依赖已随仓库
-提供在 `libs/`（`!mixinbooter-12.6.jar`、`Gravitation Suite-3.1.1.jar`、
+提供在 `libs/`（`!mixinbooter-11.8.jar`、`Gravitation Suite-3.1.1.jar`、
 `industrialcraft-2-2.8.222-ex112.jar`），克隆即建：
 
 ```bash
@@ -284,4 +284,4 @@ gradlew.bat build            # 首次构建需联网下载 Forge 依赖
 gradlew.bat build --offline  # 依赖缓存后推荐
 ```
 
-产物：`build/libs/GraviSuitePatcher-2.2.4.jar`
+产物：`build/libs/GraviSuitePatcher-2.2.5.jar`
