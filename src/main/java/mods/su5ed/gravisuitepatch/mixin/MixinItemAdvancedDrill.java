@@ -1,9 +1,10 @@
 package mods.su5ed.gravisuitepatch.mixin;
 
+import com.chocohead.gravisuite.Gravisuite;
 import com.chocohead.gravisuite.items.ItemAdvancedDrill;
 import com.chocohead.gravisuite.items.ItemGraviTool;
 import ic2.api.item.ElectricItem;
-import ic2.core.IC2;
+
 import ic2.core.item.tool.ItemElectricTool;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -13,6 +14,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.play.server.SPacketBlockChange;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
@@ -207,7 +209,10 @@ public abstract class MixinItemAdvancedDrill {
         }
 
         if (powerRanOut) {
-            IC2.platform.messagePlayer(player, "gravisuite.advancedDrill.ranOut", new Object[0]);
+            // 移植版原用 IC2.platform.messagePlayer（实测不做本地化，玩家看到裸键名）；
+            // 改走移植版自家的 Gravisuite.messagePlayer —— 服务端 TextComponentTranslation，
+            // 客户端按语言解析（与钻头模式切换消息同一条通道）
+            Gravisuite.messagePlayer(player, "gravisuite.advancedDrill.ranOut", TextFormatting.RED);
         }
 
         // 收尾：3×3×3 权威重发，兜底纠正一切预测偏差

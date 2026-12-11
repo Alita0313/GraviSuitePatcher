@@ -101,7 +101,9 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
   - **匠魂硬度规则**：附加方块的玩家相对挖掘强度（按工具效率折算，非裸硬度）
     低于中心方块 1/3 时跳过——秒破石头不会连带拆掉挨着的黑曜石/高硬度机器
   - TileEntity 在移除前捕获（潜影盒等内容物不再被吞）；电量不足逐块中断
-    并提示（移植版语义保留）；FakePlayer 等非标准玩家的崩溃路径一并拦截
+    并提示（v2.2.6：缺电提示改经 Gravisuite.messagePlayer 正确本地化——
+    移植版原走 IC2.platform.messagePlayer，玩家看到的是裸键名
+    `gravisuite.advancedDrill.ranOut`）；FakePlayer 等非标准玩家的崩溃路径一并拦截
 - 注：本移植版 3×3 无客户端预测代码（服务端 !isRemote 门），额外方块的
   客户端移除完全由服务端发包驱动，幽灵方块全部源于上述服务端路径
 
@@ -222,7 +224,10 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
     hardness) is below 1/3 of the center block's is skipped — insta-mining
     stone no longer rips adjacent obsidian or hard machines. TileEntities
     are captured before removal per block (shulker-box contents
-    no longer swallowed), the power-ran-out abort with message is preserved,
+    no longer swallowed), the power-ran-out abort with message is preserved
+    (v2.2.6: the message now goes through Gravisuite.messagePlayer so it
+    actually localizes — the port sent it via IC2.platform.messagePlayer and
+    players saw the raw key `gravisuite.advancedDrill.ranOut`),
     and the crash path for non-standard players (FakePlayer) is guarded. Note
     this port has no client-side 3×3 prediction (server-gated), so all ghost
     sources were the server paths above — now closed
@@ -269,7 +274,7 @@ of GraviFlyFix 1.2 by ancap (flight fix + radiation protection for the GraviChes
 ## 安装 / Installation
 
 - 需先安装 **MixinBooter**（建议 11.8 及以上；模组本身未强制版本）
-- 将 `GraviSuitePatcher-2.2.5.jar` 放入 `mods`
+- 将 `GraviSuitePatcher-2.2.6.jar` 放入 `mods`
 - **如果 mods 目录里有独立的 `graviflyfix` jar，必须移除** —— 其功能已并入本模组，
   同时保留会因重复注入而崩溃
 
@@ -284,4 +289,4 @@ gradlew.bat build            # 首次构建需联网下载 Forge 依赖
 gradlew.bat build --offline  # 依赖缓存后推荐
 ```
 
-产物：`build/libs/GraviSuitePatcher-2.2.5.jar`
+产物：`build/libs/GraviSuitePatcher-2.2.6.jar`
